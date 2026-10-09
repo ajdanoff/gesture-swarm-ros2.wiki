@@ -182,4 +182,54 @@ The language side can remain a standard transformer over tokens.
 
 ---
 
+## Extended roadmap
+
+### v1.x — Stabilize gesture recognition and command parsing
+
+- Reduce letter/digit confusion through improved training data and model evaluation.
+- Evaluate separate letter and digit classifiers against a single-model baseline before committing to a two-model design.
+- Add confidence-aware temporal filtering and test it against the current RANSAC parser.
+- Build repeatable tests using recorded video and labeled symbol sequences.
+- Define measurable targets for accuracy, false command rate, and end-to-end latency.
+
+### v1.x — Gazebo simulation integration
+
+After the perception and command interfaces are stable, integrate the ROS 2 pipeline with Gazebo Sim.
+
+- Build a simple mobile robot model and a small swarm world.
+- Preserve the existing `/gesture/symbol` and `/swarm/command` interfaces where practical.
+- Add a Gazebo-specific controller or adapt the existing controller behind a simulator-independent command interface.
+- Use `ros_gz` to bridge supported topics between ROS 2 and Gazebo.
+- Test command execution, robot motion, sensor data, and launch orchestration in simulation.
+- Compare behavior with the current lightweight simulator and document installation and launch steps.
+
+**Success criteria:**
+
+- The ROS 2 detector/parser can issue commands to simulated mobile robots.
+- The simulator can be launched reproducibly with the project’s ROS 2 launch files.
+- Tests verify that commands result in expected simulated behaviors.
+
+### v2 — Multimodal gesture-to-command model
+
+- Collect short, labeled video clips of the project’s command gestures.
+- Establish a video-classification baseline before attempting free-form language generation.
+- Compare a video encoder with the existing symbol-based pipeline.
+- Explore language-conditioned or vision–language approaches only where they add value, such as flexible command descriptions.
+- Optionally investigate geometric deep learning using hand-pose sequences or keypoint graphs.
+
+### Research track — 3D perception and point clouds
+
+Explore 3D reconstruction and point-cloud processing as an optional capability for environments where spatial mapping or object-aware behaviors are needed.
+
+- Identify a concrete swarm use case before selecting sensors or reconstruction methods.
+- Start with depth-camera or stereo-derived point clouds; evaluate reconstruction quality and compute cost.
+- Investigate filtering, segmentation, registration, and map representation.
+- Test whether 3D scene information improves a specific task, such as obstacle-aware navigation or shared environment mapping.
+- Keep this track separate from core gesture-command recognition unless a demonstrated use case requires integration.
+
+**Success criteria:**
+
+- A documented 3D perception prototype produces a usable point cloud or map from the selected sensor/simulator setup.
+- The prototype demonstrates a measurable benefit for a defined robot task.
+
 This roadmap will evolve as the system matures. The immediate focus is on stabilizing and improving the symbol-based pipeline; the multimodal vision–language direction is the strategic long-term goal.
