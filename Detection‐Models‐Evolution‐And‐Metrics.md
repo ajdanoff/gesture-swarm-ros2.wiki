@@ -11,10 +11,12 @@ The reported metrics come from each model’s validation split. The digit-only a
 | 1 | [ASL Gesture YOLO11n MP](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp) | 25 letters, A–Y excluding J and Z | Kaggle ASL Alphabet Dataset converted to YOLO format with MediaPipe-based boxes | 496 images | 0.989 | 0.986 | 0.990 | 0.936 |
 | 2 | [ASL Unified YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp) | 36 classes: A–Z and 0–9 | Two Kaggle ASL datasets unified into YOLO format with MediaPipe-based boxes | 1,006 images | 0.942 | 0.940 | 0.961 | 0.911 |
 | 3 | [ASL Unified Webcam YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp) | 36 classes: A–Z and 0–9 | Unified Kaggle data plus custom webcam gesture data and unlabeled background frames | 2,620 instances | 0.951 | 0.958 | 0.982 | 0.932 |
-| 4 | **ASL Unified Digits YOLO11n MP** | 10 digits, 0–9 | Digit-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 1,003 images, 778 digit instances | **0.989** | **0.982** | **0.990** | **0.933** |
-| 5 | **ASL Unified Letters YOLO11n MP** | 26 letters, A–Z | Letter-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 2,047 images, 1,811 letter instances | **0.976** | **0.964** | **0.986** | 0.903 |
+| 4 | [ASL Unified Digits YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp) | 10 digits, 0–9 | Digit-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 1,003 images, 778 digit instances | **0.989** | **0.982** | **0.990** | **0.933** |
+| 5 | [ASL Unified Letters YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp) | 26 letters, A–Z | Letter-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 2,047 images, 1,811 letter instances | **0.976** | **0.964** | **0.986** | 0.903 |
 
 ## Digit-only model
+
+[ASL Unified Digits Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp)
 
 The digit-only detector was trained to address the project’s original motivation for splitting letter and digit recognition: reducing confusion between important motion letters and visually similar digits.
 
@@ -87,6 +89,8 @@ The digit-only model improves every reported aggregate metric on the same digit 
 - Reported validation inference speed was 2.6–3.6 ms per image on a Tesla T4, depending on the validation run.
 
 ## Letter-only model
+
+[ASL Unified Letters Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp)
 
 The letter-only detector was trained to evaluate whether separating letters from digits improves letter recognition. It covers the complete A–Z alphabet, including `J` and `Z`, which were absent from the first letters-only model.
 
@@ -201,62 +205,69 @@ The digit-only model provides a clear improvement over the unified model on the 
 
 This is the strongest evidence so far that separating digits into a specialist detector improves recognition quality.
 
-### Letter separation is promising but not conclusive
+### LetterUpdate the **Model evolution overview** and **Model links** sections of **ASL Detection Models: Evolution and Metrics** with the published repository links.
 
-The letter-only model improves precision and mAP@0.50, but its mAP@0.50:0.95 is lower than the unified model’s reported letter metrics. Its aggregate recall is slightly higher, but several individual letters remain weak.
+## Replace the overview table
 
-Therefore, the letter-only model is promising, especially for the main motion commands, but it should not yet be considered a strict improvement over the unified model for all letters.
+Use this version:
 
-## Remaining issues
+```markdown
+## Model evolution overview
 
-### Letter recall weaknesses
+| Version | Model | Classes | Data and box generation | Validation set | Precision | Recall | mAP@0.50 | mAP@0.50:0.95 |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| 1 | [ASL Gesture YOLO11n MP](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp) | 25 letters, A–Y excluding J and Z | Kaggle ASL Alphabet Dataset converted to YOLO format with MediaPipe-based boxes | 496 images | 0.989 | 0.986 | 0.990 | 0.936 |
+| 2 | [ASL Unified YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp) | 36 classes: A–Z and 0–9 | Two Kaggle ASL datasets unified into YOLO format with MediaPipe-based boxes | 1,006 images | 0.942 | 0.940 | 0.961 | 0.911 |
+| 3 | [ASL Unified Webcam YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp) | 36 classes: A–Z and 0–9 | Unified Kaggle data plus custom webcam gesture data and unlabeled background frames | 2,620 instances | 0.951 | 0.958 | 0.982 | 0.932 |
+| 4 | [ASL Unified Digits YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp) | 10 digits, 0–9 | Digit-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 1,003 images, 778 digit instances | **0.989** | **0.982** | **0.990** | **0.933** |
+| 5 | [ASL Unified Letters YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp) | 26 letters, A–Z | Letter-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 2,047 images, 1,811 letter instances | **0.976** | **0.964** | **0.986** | 0.903 |
+```
 
-The lowest-recall letters are:
+## Replace the model-links section
 
-| Letter | Recall | mAP@0.50:0.95 | Validation instances |
-|---|---:|---:|---:|
-| M | 0.812 | 0.768 | 32 |
-| U | 0.843 | 0.916 | 121 |
-| P | 0.854 | 0.887 | 103 |
-| O | 0.885 | 0.807 | 26 |
-| C | 0.896 | 0.896 | 125 |
-| S | 0.940 | 0.917 | 133 |
+Replace the existing **Model links** section with:
 
-`U` is particularly important because it maps to the `up` command. Its recall of 0.843 should be improved before relying on it in the live control pipeline.
-
-### Rare-class limitations
-
-`J` and `Z` have only 9 and 20 validation instances respectively. Although both have recall 1.000 and mAP@0.50 0.995, these metrics are based on very small samples and do not demonstrate robust generalization.
-
-### Evaluation-set limitations
-
-The digit-only and letter-only models were evaluated on their own validation splits, not on one common held-out webcam test set. The earlier unified models also used different validation sets and reported instance counts rather than image counts in one case. Consequently, the comparisons above are descriptive rather than fully controlled.
-
-## Next evaluation steps
-
-To decide whether the separated detectors should replace the unified model in the ROS 2 pipeline:
-
-1. Create a fixed, held-out webcam test set.
-2. Evaluate the unified, digit-only, and letter-only models on the same test images.
-3. Report per-class precision, recall, mAP@0.50, and mAP@0.50:0.95.
-4. Include background/no-hand frames and measure false detections.
-5. Split by recording session or performer where possible, to prevent near-duplicate leakage.
-6. Measure end-to-end latency from camera frame to parsed command.
-7. Evaluate command-level success and false-command rates after temporal filtering and RANSAC parsing.
-
-## Efficiency summary
-
-| Model | Parameters | GFLOPs | Reported validation inference speed |
-|---|---:|---:|---:|
-| Digit-only YOLO11n | 2,599,238 | 6.4 | 2.6–3.6 ms/image |
-| Letter-only YOLO11n | 2,603,126 | 6.5 | 1.6–2.7 ms/image |
-
-The reported speeds come from Ultralytics validation on a Tesla T4 and include preprocessing, inference, and postprocess components. They are not end-to-end ROS 2 camera-to-command latency measurements.
-
+```markdown
 ## Model links
 
 - [ASL Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp)
 - [ASL Unified Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp)
 - [ASL Unified Webcam Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp)
+- [ASL Unified Digits Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp)
+- [ASL Unified Letters Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp)
+```
+
+## Update the citations
+
+If the page includes BibTeX citations, replace the placeholder entries for the two new models with:
+
+```bibtex
+@misc{jdanoff2026aslunifieddigitsyolo11nmp,
+  author       = {Alexander Jdanoff},
+  title        = {{ASL Unified Digits Gesture Detector (YOLO11n, MediaPipe boxes)}},
+  year         = {2026},
+  howpublished = {\url{[https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp)}},
+  note         = {YOLO11n model for ASL digit gestures 0-9, trained with MediaPipe-based bounding boxes.}
+}
+```
+
+```bibtex
+@misc{jdanoff2026aslunifiedlettersyolo11nmp,
+  author       = {Alexander Jdanoff},
+  title        = {{ASL Unified Letters Gesture Detector (YOLO11n, MediaPipe boxes)}},
+  year         = {2026},
+  howpublished = {\url{[https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp)}},
+  note         = {YOLO11n model for ASL alphabet gestures A-Z, trained with MediaPipe-based bounding boxes.}
+}
+```
+
+## Remove placeholders
+
+Delete these two lines from the existing **Model links** section:
+
+```markdown
 - Digit-only YOLO11n model: add Hugging Face repository link when published.
 - Letter-only YOLO11n model: add Hugging Face repository link when published.
+```
+
+The page can now state that both specialist models are published, while retaining the caveat that their validation metrics come from their respective validation splits rather than one shared held-out webcam test set.
