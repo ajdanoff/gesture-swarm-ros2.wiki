@@ -2,7 +2,7 @@
 
 This page tracks the evolution of the project’s YOLO11n ASL gesture detectors. It documents how dataset composition, bounding-box generation, and training strategy changed across model versions, and how those changes affected validation precision, recall, and mAP.
 
-The reported metrics come from each model’s validation split. The digit-only and letter-only models were evaluated on their respective validation sets; they are not yet evaluated on a single shared held-out webcam test set. Therefore, cross-model comparisons are informative but not a fully controlled benchmark.
+The reported validation metrics come from each model’s validation split. The digit-only and letter-only models were evaluated on their respective validation sets. They have also been evaluated on two published shared held-out webcam benchmark datasets; however, those benchmark results should be interpreted separately from validation metrics because the benchmark sets contain only one original image per gesture class and derive augmented variants from those same source images.
 
 ## Model evolution overview
 
@@ -13,6 +13,14 @@ The reported metrics come from each model’s validation split. The digit-only a
 | 3 | [ASL Unified Webcam YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp) | 36 classes: A–Z and 0–9 | Unified Kaggle data plus custom webcam gesture data and unlabeled background frames | 2,620 instances | 0.951 | 0.958 | 0.982 | 0.932 |
 | 4 | [ASL Unified Digits YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp) | 10 digits, 0–9 | Digit-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 1,003 images, 778 digit instances | **0.989** | **0.982** | **0.990** | **0.933** |
 | 5 | [ASL Unified Letters YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp) | 26 letters, A–Z | Letter-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 2,047 images, 1,811 letter instances | **0.976** | **0.964** | **0.986** | 0.903 |
+
+## Model links
+
+- [ASL Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp)
+- [ASL Unified Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp)
+- [ASL Unified Webcam Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp)
+- [ASL Unified Digits Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp)
+- [ASL Unified Letters Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp)
 
 ## Digit-only model
 
@@ -38,7 +46,7 @@ The conversion pipeline used:
 
 - Architecture: YOLO11n.
 - Base weights: `yolo11n.pt`.
-- Input size: 512×512.
+- Input size: 512 × 512.
 - Batch size: 32.
 - Epochs: 100.
 - Optimizer: AdamW.
@@ -98,9 +106,9 @@ The letter-only detector was trained to evaluate whether separating letters from
 
 The letter dataset was derived from the unified dataset by retaining only letter annotations and images containing at least one letter. It combines images from three resolution groups:
 
-- 400×400 source images.
-- 224×224 source images.
-- 640×480 webcam images.
+- 400 × 400 source images.
+- 224 × 224 source images.
+- 640 × 480 webcam images.
 
 The conversion pipeline used:
 
@@ -118,7 +126,7 @@ The first YOLO model supports A–Y but not `J` or `Z`. Therefore, it was used a
 
 - Architecture: YOLO11n.
 - Base weights: `yolo11n.pt`.
-- Input size: 512×512.
+- Input size: 512 × 512.
 - Batch size: 32.
 - Epochs: 100.
 - Optimizer: AdamW.
@@ -192,6 +200,81 @@ The letter-only model improves precision, recall, and mAP@0.50 relative to the u
 - The model has 2,603,126 parameters and 6.5 GFLOPs.
 - Reported validation inference speed was 1.6–2.7 ms per image on a Tesla T4, depending on the validation run.
 
+## Shared webcam benchmark results
+
+Two held-out webcam benchmark datasets have been published to evaluate the models outside their respective training and validation distributions.
+
+| Benchmark | Images | Images per class | Purpose |
+|---|---:|---:|---|
+| [ASL Webcam Benchmark — Original](https://huggingface.co/datasets/ajdanoff/asl-webcam-benchmark-original) | 36 | 1 | Quick single-frame smoke test |
+| [ASL Webcam Benchmark — Augmented](https://huggingface.co/datasets/ajdanoff/asl-webcam-benchmark-augmented) | 216 | 6 | Robustness to controlled image transformations |
+
+Both benchmarks use a shared 36-class YOLO label space:
+
+| Class IDs | Symbols |
+|---:|---|
+| 0–9 | `0`–`9` |
+| 10–35 | `A`–`Z` |
+
+### Evaluation protocol
+
+Models are evaluated using symbol-based matching:
+
+1. Convert the ground-truth class ID to its symbol using the shared 36-class mapping.
+2. Run the selected model.
+3. Convert the model’s predicted class ID to a symbol using that model’s own `names` mapping.
+4. Count a true positive only when the predicted symbol matches the ground-truth symbol and the predicted box has IoU of at least 0.45.
+
+This protocol correctly supports the unified model, digit-only model, and letter-only model despite their different internal class-index ranges:
+
+| Model | Internal class IDs | Evaluated symbols |
+|---|---:|---|
+| Unified model | 0–35 | `0–9`, `A–Z` |
+| Digit-only model | 0–9 | `0–9` |
+| Letter-only model | 0–25 | `A–Z` |
+
+### Original benchmark results
+
+| Model | Ground-truth objects | True positives | Recall |
+|---|---:|---:|---:|
+| Unified model | 36 | 16 | 44.44% |
+| Digit-only model | 10 | 6 | 60.00% |
+| Letter-only model | 26 | 10 | 38.46% |
+
+The original benchmark contains only one image per gesture class. Therefore, each class contributes either a successful detection or a missed detection, and the results should be interpreted as a compact smoke test rather than a stable estimate of real-world performance.
+
+### Augmented benchmark results
+
+| Model | Ground-truth objects | True positives | Recall |
+|---|---:|---:|---:|
+| Unified model | 216 | 52 | 24.07% |
+| Digit-only model | 60 | 28 | 46.67% |
+| Letter-only model | 156 | 47 | 30.13% |
+
+The augmented benchmark contains the original image plus five deterministic augmented variants for every class. The transformations may include crop, resize, rotation, translation, scaling, horizontal flip, brightness and contrast changes, gamma correction, HSV changes, blur, Gaussian noise, and JPEG compression.
+
+### Interpretation
+
+The lower augmented recall indicates that the current augmentation pipeline is substantially harder than the models’ training and validation distributions.
+
+The results do not indicate that the letter-only model is inherently weak: its own 26-class validation recall is 0.964 and mAP@0.50 is 0.986. Instead, the shared webcam benchmark reveals a domain gap between the specialist models’ training data and the selected webcam test images.
+
+The class-level results identify specific failure patterns. On the augmented benchmark, the letter-only model detects no variants of `C`, `G`, `J`, `K`, `M`, `N`, `Q`, `Y`, or `Z`. Before retraining, inspect the original image and all augmented variants for these classes to determine whether horizontal flipping, strong photometric transformations, crop-induced box misalignment, or a genuine model-generalization gap causes the failures.
+
+### Benchmark limitations
+
+- The original benchmark has only one image per class.
+- All augmented variants derive from the same 36 source webcam images.
+- The benchmark is therefore not yet a large multi-session held-out test set.
+- Results should not be used alone to select a final production model.
+- A larger held-out set with multiple original frames per class is needed for stable per-class metrics and confidence intervals.
+
+### Benchmark downloads
+
+- [ASL Webcam Benchmark — Original](https://huggingface.co/datasets/ajdanoff/asl-webcam-benchmark-original)
+- [ASL Webcam Benchmark — Augmented](https://huggingface.co/datasets/ajdanoff/asl-webcam-benchmark-augmented)
+- [GitHub release v1.0.0](https://github.com/ajdanoff/gesture-recognition-for-mobile-robot-swarm-control/releases/tag/v1.0.0)
+
 ## What the results show
 
 ### Digit separation was successful
@@ -205,41 +288,49 @@ The digit-only model provides a clear improvement over the unified model on the 
 
 This is the strongest evidence so far that separating digits into a specialist detector improves recognition quality.
 
-### LetterUpdate the **Model evolution overview** and **Model links** sections of **ASL Detection Models: Evolution and Metrics** with the published repository links.
+### Letter separation shows promise
 
-## Replace the overview table
+The letter-only model improves precision, recall, and mAP@0.50 relative to the unified model’s reported letter metrics. However, its mAP@0.50:0.95 is lower, and its conversion and training procedure differ from the unified model’s.
 
-Use this version:
+Therefore, the letter-only model is promising but not yet conclusively better than the unified model for all letter classes. The shared webcam benchmark further shows that both models require additional evaluation on a larger, multi-session held-out webcam dataset.
 
-```markdown
-## Model evolution overview
+### Shared benchmark reveals domain gap
 
-| Version | Model | Classes | Data and box generation | Validation set | Precision | Recall | mAP@0.50 | mAP@0.50:0.95 |
-|---|---|---:|---|---:|---:|---:|---:|---:|
-| 1 | [ASL Gesture YOLO11n MP](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp) | 25 letters, A–Y excluding J and Z | Kaggle ASL Alphabet Dataset converted to YOLO format with MediaPipe-based boxes | 496 images | 0.989 | 0.986 | 0.990 | 0.936 |
-| 2 | [ASL Unified YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp) | 36 classes: A–Z and 0–9 | Two Kaggle ASL datasets unified into YOLO format with MediaPipe-based boxes | 1,006 images | 0.942 | 0.940 | 0.961 | 0.911 |
-| 3 | [ASL Unified Webcam YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp) | 36 classes: A–Z and 0–9 | Unified Kaggle data plus custom webcam gesture data and unlabeled background frames | 2,620 instances | 0.951 | 0.958 | 0.982 | 0.932 |
-| 4 | [ASL Unified Digits YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp) | 10 digits, 0–9 | Digit-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 1,003 images, 778 digit instances | **0.989** | **0.982** | **0.990** | **0.933** |
-| 5 | [ASL Unified Letters YOLO11n MP](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp) | 26 letters, A–Z | Letter-only conversion of the unified dataset; MediaPipe primary, class-matched YOLO fallback, class/image-size-aware centered fallback | 2,047 images, 1,811 letter instances | **0.976** | **0.964** | **0.986** | 0.903 |
+The shared webcam benchmark results are substantially lower than the models’ validation results. This is expected because the benchmark uses a very small number of original webcam images per class and, in the augmented case, applies transformations that may be more aggressive than the models’ training augmentation.
+
+The benchmark is useful for identifying weak gesture classes and evaluating robustness to transformations, but it should not yet be treated as a definitive comparison between the unified and specialist models.
+
+## Citations
+
+```bibtex
+@misc{jdanoff2026aslgestureyolo11nmp,
+  author       = {Alexander Jdanoff},
+  title        = {{ASL Gesture Detector (YOLO11n, MediaPipe boxes)}},
+  year         = {2026},
+  howpublished = {\url{[https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp)}},
+  note         = {YOLO11n model for ASL alphabet gestures A-Y excluding J and Z, trained with MediaPipe-based bounding boxes.}
+}
 ```
 
-## Replace the model-links section
-
-Replace the existing **Model links** section with:
-
-```markdown
-## Model links
-
-- [ASL Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-gesture-yolo11n-mp)
-- [ASL Unified Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp)
-- [ASL Unified Webcam Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp)
-- [ASL Unified Digits Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-digits-yolo11n-mp)
-- [ASL Unified Letters Gesture Detector (YOLO11n, MediaPipe boxes)](https://huggingface.co/ajdanoff/asl-unified-letters-yolo11n-mp)
+```bibtex
+@misc{jdanoff2026aslunifiedyolo11nmp,
+  author       = {Alexander Jdanoff},
+  title        = {{ASL Unified Gesture Detector (YOLO11n, MediaPipe boxes)}},
+  year         = {2026},
+  howpublished = {\url{[https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp](https://huggingface.co/ajdanoff/asl-unified-yolo11n-mp)}},
+  note         = {YOLO11n model for 36 ASL digit and letter gestures, trained with MediaPipe-based bounding boxes.}
+}
 ```
 
-## Update the citations
-
-If the page includes BibTeX citations, replace the placeholder entries for the two new models with:
+```bibtex
+@misc{jdanoff2026aslunifiedwebcamyolo11nmp,
+  author       = {Alexander Jdanoff},
+  title        = {{ASL Unified Webcam Gesture Detector (YOLO11n, MediaPipe boxes)}},
+  year         = {2026},
+  howpublished = {\url{[https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp](https://huggingface.co/ajdanoff/asl-unified-webcam-yolo11n-mp)}},
+  note         = {YOLO11n model for 36 ASL digit and letter gestures, trained with unified Kaggle and webcam data.}
+}
+```
 
 ```bibtex
 @misc{jdanoff2026aslunifieddigitsyolo11nmp,
@@ -261,13 +352,12 @@ If the page includes BibTeX citations, replace the placeholder entries for the t
 }
 ```
 
-## Remove placeholders
-
-Delete these two lines from the existing **Model links** section:
-
-```markdown
-- Digit-only YOLO11n model: add Hugging Face repository link when published.
-- Letter-only YOLO11n model: add Hugging Face repository link when published.
+```bibtex
+@misc{jdanoff2026aslwebcambenchmarks,
+  author       = {Alexander Jdanoff},
+  title        = {{ASL Webcam Gesture Detection Benchmark Suite}},
+  year         = {2026},
+  howpublished = {\url{[https://github.com/ajdanoff/gesture-recognition-for-mobile-robot-swarm-control/releases/tag/v1.0.0](https://github.com/ajdanoff/gesture-recognition-for-mobile-robot-swarm-control/releases/tag/v1.0.0)}},
+  note         = {Original and augmented held-out webcam benchmark datasets for YOLO-based ASL gesture detection.}
+}
 ```
-
-The page can now state that both specialist models are published, while retaining the caveat that their validation metrics come from their respective validation splits rather than one shared held-out webcam test set.
